@@ -1,0 +1,42 @@
+
+name: Build Sama APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'SamaAnniversary_Android_Project_Updated.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Extract Android project
+        run: unzip -o SamaAnniversary_Android_Project_Updated.zip
+
+      - name: Build APK
+        run: gradle -p SamaAnniversaryAndroid assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sama-Anniversary-APK
+          path: SamaAnniversaryAndroid/app/build/outputs/apk/debug/app-debug.apk
+          
